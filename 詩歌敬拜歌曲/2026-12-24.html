@@ -153,7 +153,9 @@
   .coda-note{font-size:11px;color:var(--ink-soft)}
   .coda-song{flex-direction:column;align-items:stretch}
   .coda-lyrics{margin-top:8px}
-  .coda-lyrics p{font-size:20px}
+  .coda-lyrics .lyr-lab{font-size:11px;letter-spacing:.16em;color:var(--gold);margin:14px 0 4px;font-weight:700}
+  .coda-lyrics .lyr-lab:first-child{margin-top:0}
+  .coda-lyrics p{font-family:var(--serif);font-size:24px;font-weight:500;line-height:1.6;white-space:pre-wrap;word-break:keep-all}
 
   footer{margin-top:44px;text-align:center;color:var(--ink-soft);font-size:11px}
 
@@ -234,6 +236,11 @@
   }
   .pending-line{font-family:var(--serif);font-size:15px;line-height:1.7;color:var(--ink);font-weight:700}
   .pending-note{font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.7}
+
+  /* 禮拜程序的段落主題（例如「以馬內利願你降臨」），不編號 */
+  .seg-title{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--gold);letter-spacing:.06em;margin:30px 0 12px;padding-left:10px;border-left:3px solid var(--gold)}
+  .seg-title:first-child{margin-top:0}
+  .song-note{font-size:12px;color:var(--ink-soft);margin-top:4px}
 </style>
 </head>
 <body>
@@ -279,25 +286,46 @@
 
 <script>
   var DEFAULT_ITEMS = [
-    /* 開場：音樂 → 經文 → 音樂 → 經文（曲目、經文段落待定） */
-    {id:'m1', type:'handoff', badge:'音樂', line:'音樂', note:'曲目待定'},
-    {id:'r1', type:'handoff', badge:'經文', line:'經文待定'},
-    {id:'m2', type:'handoff', badge:'音樂', line:'音樂', note:'曲目待定'},
-    {id:'r2', type:'handoff', badge:'經文', line:'經文待定'},
-    /* 歌詞依樂譜；附點依旋律聲部（Melody）標記 */
-    {id:'i1', type:'song', stage:'s1', name:'平安夜', order:'V1–V2–V3',
-     sheet:'樂譜/2026-12-24-平安夜.pdf', body:
-'## Verse 1\n平.安夜.　聖.善夜.\n萬暗中.　光華射.\n照著聖.母也　照.著聖嬰\n多少慈.祥也　多.少天真\n靜享天.賜安眠.[～]　靜.享天.賜安眠.\n\n' +
-'## Verse 2\n平.安夜.　聖.善夜.\n牧羊人.　在曠野.\n忽然看.見了　天.上光華\n聽見天.軍唱　哈.利路亞\n救主今.夜降生.[～]　救.主今.夜降生.\n\n' +
-'## Verse 3\n平.安夜.　聖.善夜.\n神子愛.　光皎潔.\n救贖宏.恩的　黎.明來到\n聖容發.出來　榮.光普照\n耶穌我.主降生.[～]　耶.穌我.主降生.'},
+    /* 小恩傳道定案的平安夜禮拜程序；type:'section' 是段落主題，不編號 */
+    {id:'g1', type:'section', line:'以馬內利願你降臨'},
+    /* 聖詩 41；YouTube 是台語版，現場唱華語。歌詞、樂譜待補 */
+    {id:'i1', type:'song', stage:'s1', name:'請來請來，以馬內利', order:'',
+     youtube:'https://youtu.be/4hLuS8jawew', youtubeLabel:'YouTube（台語版）', note:'聖詩 41　·　唱華語'},
+    {id:'p1', type:'handoff', badge:'啟應文', line:'以賽亞書 40:1–11'},
+    {id:'g2', type:'section', line:'上帝與我們同在'},
+    {id:'p2', type:'handoff', badge:'經文', line:'馬太福音 1:18–25'},
+    {id:'p3', type:'handoff', badge:'默想', line:'默想'},
+    /* 歌詞、樂譜待補 */
+    {id:'i2', type:'song', stage:'s2', name:'以馬內利', order:'',
+     youtube:'https://youtu.be/6hZyvnJn-R4'},
+    {id:'g3', type:'section', line:'我心尊主為大'},
+    {id:'p4', type:'handoff', badge:'經文', line:'路加福音 1:46–55'},
+    /* 故事與默想中穿插〈請來請來，以馬內利〉副歌＋第 6 節（同一首歌重唱，不另編號） */
+    {id:'p5', type:'handoff', badge:'故事與默想', line:'故事與默想', note:'穿插詩歌：〈請來請來，以馬內利〉副歌＋第 6 節'},
+    {id:'p5s', type:'song', mergeUp:true, name:'請來請來，以馬內利（副歌＋第 6 節）', body:
+'## 副歌\n歡欣　歡欣　以馬內利\n以色列啊　主將來臨\n\n' +
+'## 第 6 節\n請來　請來　至高智慧\n完整排列宇宙萬有\n教導我們認知真理\n引領行走生命道路'},
+    {id:'g4', type:'section', line:'那給牧羊人也給我們的大喜信息'},
+    {id:'p6', type:'handoff', badge:'經文', line:'路加福音 2:8–20'},
+    {id:'p7', type:'handoff', badge:'故事與默想', line:'故事與默想'},
+    {id:'g5', type:'section', line:'上帝一直幫助我們'},
+    {id:'p8', type:'handoff', badge:'經文', line:'撒母耳記上 7:3–12'},
+    {id:'p9', type:'handoff', badge:'短講', line:'幫助之石'},
     /* 歌詞依樂譜（張漢業中文譯詞，已轉繁體）；演唱順序待確認 */
-    {id:'i2', type:'song', stage:'s2', name:'全能上帝是我的主我的神', order:'V1–V2–C',
-     youtube:'https://www.youtube.com/watch?v=0bs-bKwD3A8', sheet:'樂譜/2026-12-24-全能上帝是我的主我的神.pdf', body:
+    {id:'i3', type:'song', stage:'s3', name:'全能上帝是我的主我的神', order:'V1–V2–C',
+     youtube:'https://youtu.be/0bs-bKwD3A8', sheet:'樂譜/2026-12-24-全能上帝是我的主我的神.pdf', body:
 '## Verse 1\n全能上帝是我的主我的神\n在祂沒有什麼難.成的事\n垂聽我們一切祈求　保守我們所有思想\n加添我們力量和我們的盼望\n\n' +
 '## Verse 2\n信實上帝是我的主我的神\n祂全然改變我　所有的煩惱苦痛\n曾經不可能成為可能　曾經死的人如今復活\n誰也不能勝過全能.主上帝\n\n' +
 '## Chorus\n依然順服神的話語　將網撒在水深之處\n你看祂今日為你成就　何等偉大的事物\n依然順服神的話語　將網撒在信心之處.\n信靠主耶穌　在祂凡事都能'},
-    /* 待確認；歌詞待補 */
-    {id:'i3', type:'song', stage:'s3', name:'普世歡騰（待確認）', order:''}
+    {id:'p10', type:'handoff', badge:'默想與祈禱', line:'默想與祈禱、上帝的祝福'},
+    {id:'p11', type:'handoff', badge:'祝禱', line:'祝禱'},
+    /* 歌詞依先前樂譜；附點依旋律聲部（Melody）標記。新樂譜待補 */
+    {id:'i4', type:'song', stage:'s4', name:'平安夜', order:'V1–V2–V3',
+     youtube:'https://youtu.be/sifQpiViCYM', sheet:'樂譜/2026-12-24-平安夜.pdf', body:
+'## Verse 1\n平.安夜.　聖.善夜.\n萬暗中.　光華射.\n照著聖.母也　照.著聖嬰\n多少慈.祥也　多.少天真\n靜享天.賜安眠.[～]　靜.享天.賜安眠.\n\n' +
+'## Verse 2\n平.安夜.　聖.善夜.\n牧羊人.　在曠野.\n忽然看.見了　天.上光華\n聽見天.軍唱　哈.利路亞\n救主今.夜降生.[～]　救.主今.夜降生.\n\n' +
+'## Verse 3\n平.安夜.　聖.善夜.\n神子愛.　光皎潔.\n救贖宏.恩的　黎.明來到\n聖容發.出來　榮.光普照\n耶穌我.主降生.[～]　耶.穌我.主降生.'},
+    {id:'p12', type:'handoff', badge:'閉會', line:'默禱閉會'}
   ];
 
   var ITEMS = DEFAULT_ITEMS;
@@ -392,7 +420,7 @@
 
   function renderSongLinks(item){
     var links = [];
-    if(item.youtube) links.push(linkTag(item.youtube, 'YouTube'));
+    if(item.youtube) links.push(linkTag(item.youtube, item.youtubeLabel || 'YouTube'));
     if(item.sheet) links.push(linkTag(item.sheet, item.sheetLabel || (item.name + ' (樂譜)')));
     /* 其他版本的樂譜（例如另一個調），接在原樂譜後面 */
     (item.sheets || []).forEach(function(sh){ links.push(linkTag(sh.url, sh.label)); });
@@ -413,11 +441,15 @@
       return '<div class="song seq" style="--stage:var(--' + main.stage + ')" data-song data-name="' +
         label + '" data-order="' + escapeHtml(main.order || '') + '" data-stage="' + main.stage + '">' +
         '<div class="song-head"><div class="song-name">' + label + '</div></div>' +
+        (main.note ? '<p class="song-note">' + escapeHtml(main.note) + '</p>' : '') +
         (main.body ? '<div class="lyrics">' + renderSongBody(main.body) + '</div>'
                    : '<p class="pending-note">歌詞待補</p>') +
         renderSongLinks(main) +
         codaHtml +
         '</div>';
+    }
+    if(main.type === 'section'){
+      return '<div class="seg-title">' + escapeHtml(main.line) + '</div>';
     }
     if(main.type === 'pending'){
       return '<div class="pending seq">' +

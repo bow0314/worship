@@ -137,12 +137,11 @@
   .scripture .vs-role{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-soft);border:1px solid var(--hair);border-radius:20px;text-align:center;padding:0 4px;line-height:1.8}
   .scripture .vs-cong .vs-role{color:var(--paper);background:var(--gold);border-color:var(--gold)}
   .scripture .vs-cong p{color:var(--gold);font-weight:700}
-  .scripture summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:6px;user-select:none}
-  .scripture summary::-webkit-details-marker{display:none}
-  .scripture summary::before{content:'▸';display:inline-block;transition:transform .2s}
-  .scripture[open] summary::before{transform:rotate(90deg)}
-  .scripture[open] summary{margin-bottom:10px}
-  .scripture .vs-count{font-weight:400;color:var(--ink-soft);font-size:11.5px}
+  .vs-fold summary{cursor:pointer;list-style:none;user-select:none}
+  .vs-fold summary::-webkit-details-marker{display:none}
+  .vs-fold summary .handoff-line::after{content:'▸';display:inline-block;margin-left:8px;color:var(--gold);transition:transform .2s}
+  .vs-fold[open] summary .handoff-line::after{transform:rotate(90deg)}
+  .vs-fold .vs-count{font-family:var(--sans,inherit);font-weight:400;color:var(--ink-soft);font-size:11.5px;margin-left:8px}
   .scripture .vs-src{font-size:11.5px;color:var(--ink-soft);text-align:right;margin-top:6px}
   @media (max-width:560px){.scripture .vs p{font-size:16.5px}}
 
@@ -477,10 +476,8 @@
         (role ? '<span class="vs-role">' + role + '</span>' : '') +
         '<p><sup class="vn">' + v[0] + '</sup>' + escapeHtml(v[1]) + '</p></div>';
     }).join('');
-    /* 經文預設展開，點「經文全文」可收合 */
-    return '<details open class="scripture' + (item.responsive ? ' resp' : '') + '">' +
-      '<summary>經文全文<span class="vs-count">' + item.verses.length + ' 節</span></summary>' + html +
-      '<p class="vs-src">' + escapeHtml(item.line) + '（' + escapeHtml(item.version || '') + '）</p></details>';
+    return '<div class="scripture' + (item.responsive ? ' resp' : '') + '">' + html +
+      '<p class="vs-src">' + escapeHtml(item.line) + '（' + escapeHtml(item.version || '') + '）</p></div>';
   }
 
   function renderGroup(group, songNum){
@@ -510,10 +507,17 @@
     }
     return '<div class="handoff seq">' +
       '<div class="handoff-body">' +
-      '<div class="handoff-badge">' + escapeHtml(main.badge) + '</div>' +
-      '<p class="handoff-line">' + escapeHtml(main.line) + '</p>' +
-      (main.note ? '<p class="handoff-note">' + escapeHtml(main.note) + '</p>' : '') +
-      (main.verses ? renderVerses(main) : '') +
+      /* 有經文的卡片：點標題（出處）收合／展開經文，預設展開；後面併進來的默想、短講不跟著收 */
+      (main.verses
+        ? '<details open class="vs-fold"><summary>' +
+            '<div class="handoff-badge">' + escapeHtml(main.badge) + '</div>' +
+            '<p class="handoff-line">' + escapeHtml(main.line) + '<span class="vs-count">' + main.verses.length + ' 節</span></p>' +
+          '</summary>' +
+          (main.note ? '<p class="handoff-note">' + escapeHtml(main.note) + '</p>' : '') +
+          renderVerses(main) + '</details>'
+        : '<div class="handoff-badge">' + escapeHtml(main.badge) + '</div>' +
+          '<p class="handoff-line">' + escapeHtml(main.line) + '</p>' +
+          (main.note ? '<p class="handoff-note">' + escapeHtml(main.note) + '</p>' : '')) +
       codaHtml +
       '</div></div>';
   }

@@ -308,10 +308,11 @@
   var DEFAULT_ITEMS = [
     /* 小恩傳道定案的平安夜禮拜程序；type:'section' 是段落主題，不編號 */
     {id:'g1', type:'section', line:'以馬內利願你降臨'},
-    /* 聖詩 41；YouTube 是台語版，現場唱華語。歌詞依聖詩 41 樂譜，附點依旋律標記；
+    /* 聖詩 41；YouTube 國語版排第一、台語版第二，現場唱華語。歌詞依聖詩 41 樂譜，附點依旋律標記；
        先七節全唱，每節後接副歌（之後可能刪減） */
     {id:'i1', type:'song', stage:'s1', name:'請來請來，以馬內利', order:'V1–C–V2–C–V3–C–V4–C–V5–C–V6–C–V7–C',
-     youtube:'https://youtu.be/4hLuS8jawew', youtubeLabel:'YouTube（台語版）', note:'聖詩 41　·　唱華語　·　每節後接副歌',
+     youtube:'https://youtu.be/n3Xcvd7oiFk', youtubeLabel:'YouTube（國語版）',
+     youtubeMore:[{url:'https://youtu.be/4hLuS8jawew', label:'YouTube（台語版）'}], note:'聖詩 41　·　唱華語　·　每節後接副歌',
      sheet:'樂譜/2026-12-24-請來請來以馬內利.pdf', body:
 '## Verse 1\n請來　請來　以馬內利.\n救贖以色列眾子民.\n他們被擄悲傷　心碎.\n迫切仰望聖子降臨.\n\n' +
 '## Verse 2\n請來　請來　耶西枝條.\n釋放撒但所捆生靈.\n拯救脫離地獄深淵.\n戰勝死亡獲新生命.\n\n' +
@@ -455,6 +456,7 @@
   function renderSongLinks(item){
     var links = [];
     if(item.youtube) links.push(linkTag(item.youtube, item.youtubeLabel || 'YouTube'));
+    (item.youtubeMore || []).forEach(function(y){ links.push(linkTag(y.url, y.label)); });
     if(item.sheet) links.push(linkTag(item.sheet, item.sheetLabel || (item.name + ' (樂譜)')));
     /* 其他版本的樂譜（例如另一個調），接在原樂譜後面 */
     (item.sheets || []).forEach(function(sh){ links.push(linkTag(sh.url, sh.label)); });

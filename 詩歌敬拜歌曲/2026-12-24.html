@@ -227,7 +227,12 @@
   .of-code .of-num-1{color:#FFD166}
   .of-code .of-num-2{color:#4FD1C5}
   .of-code .of-num-3{color:#FF8A4C}
+  .of-code .of-num-4{color:#A78BFA}
+  .of-code .of-num-5{color:#F472B6}
+  .of-code .of-num-6{color:#60A5FA}
+  .of-code .of-num-7{color:#86EFAC}
   .of-code .of-dash{opacity:.1}
+  .of-code.of-long{font-size:13px;letter-spacing:0}
   @media (max-width:560px){
     .order-float{right:12px;bottom:12px;padding:10px 16px}
     .of-name{font-size:11px}
@@ -299,8 +304,8 @@
     /* 小恩傳道定案的平安夜禮拜程序；type:'section' 是段落主題，不編號 */
     {id:'g1', type:'section', line:'以馬內利願你降臨'},
     /* 聖詩 41；YouTube 是台語版，現場唱華語。歌詞依聖詩 41 樂譜，附點依旋律標記；
-       每節後接副歌，實際唱哪幾節待確認，演唱順序代碼先留空 */
-    {id:'i1', type:'song', stage:'s1', name:'請來請來，以馬內利', order:'',
+       七節全唱，每節後接副歌 */
+    {id:'i1', type:'song', stage:'s1', name:'請來請來，以馬內利', order:'V1–C–V2–C–V3–C–V4–C–V5–C–V6–C–V7–C',
      youtube:'https://youtu.be/4hLuS8jawew', youtubeLabel:'YouTube（台語版）', note:'聖詩 41　·　唱華語　·　每節後接副歌',
      sheet:'樂譜/2026-12-24-請來請來以馬內利.pdf', body:
 '## Verse 1\n請來　請來　以馬內利.\n救贖以色列眾子民.\n他們被擄悲傷　心碎.\n迫切仰望聖子降臨.\n\n' +
@@ -539,6 +544,8 @@
       });
       html = html.replace(/–/g, '<span class="of-dash">–</span>');
       codeEl.innerHTML = html;
+      /* 順序很長（例如七節全唱）時縮小字級，避免最後一段單獨掉到第二行 */
+      codeEl.classList.toggle('of-long', raw.length > 24);
     }
 
     function check(){

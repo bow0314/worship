@@ -86,6 +86,12 @@
   .lyrics{margin-top:18px}
   .lyrics .lyr-lab{font-size:11px;letter-spacing:.16em;color:var(--stage,var(--gold));margin:20px 0 6px;text-transform:uppercase;font-weight:700}
   .lyrics .lyr-lab:first-child{margin-top:0}
+  .lyr-fold summary{cursor:pointer;list-style:none;user-select:none}
+  .lyrics .lyr-fold{margin-top:20px}
+  .lyrics .lyr-fold > .lyr-lab{margin-top:0}
+  .lyr-fold summary::-webkit-details-marker{display:none}
+  .lyr-fold summary::after{content:'▸';display:inline-block;margin-left:6px;transition:transform .2s}
+  .lyr-fold[open] summary::after{transform:rotate(90deg)}
   .lyrics p{font-family:var(--serif);font-size:46.5px;font-weight:500;line-height:1.65;color:var(--ink);white-space:pre-wrap;word-break:keep-all}
   .lc-verse{color:color-mix(in srgb, var(--stage, var(--gold)) 65%, white 35%)}
   .lc-chorus{color:var(--stage, var(--gold))}
@@ -318,17 +324,23 @@
     {id:'g1', type:'section', line:'以馬內利願你降臨'},
     {id:'p0', type:'handoff', badge:'宣召＋點燭', line:'點燃待降節四根蠟燭', note:'前奏：〈聖詩 41〉琴聲　·　第五根蠟燭在點燭祈禱時才點上', lines:["每逢我們點上待降節第一根蠟燭，紀念我們在主裡的盼望", "每逢我們點上待降節第二根蠟燭，紀念上主所賜下的平安與信心", "每逢我們點上待降節第三根蠟燭，提醒我們有從上主而來的喜樂", "每逢我們點上待降節第四根蠟燭，是提醒我們，上帝為我們預備的愛"]},
     /* 聖詩 41；YouTube 國語版排第一、台語版第二，現場唱華語。歌詞依聖詩 41 樂譜，附點依旋律標記；
-       先七節全唱，每節後接副歌（之後可能刪減） */
+       先七節全唱，每節後接副歌（之後可能刪減）；第 2～6 節後的副歌標「+fold」，點標籤可收合；第 1、7 節後的副歌不收合 */
     {id:'i1', type:'song', stage:'s1', name:'請來請來，以馬內利', order:'V1–C–V2–C–V3–C–V4–C–V5–C–V6–C–V7–C',
      youtube:'https://youtu.be/n3Xcvd7oiFk', youtubeLabel:'YouTube（國語版）',
      youtubeMore:[{url:'https://youtu.be/4hLuS8jawew', label:'YouTube（台語版）'}], note:'聖詩 41　·　唱華語　·　每節後接副歌',
      sheet:'樂譜/2026-12-24-請來請來以馬內利.pdf', body:
 '## Verse 1\n請來　請來　以馬內利.\n救贖以色列眾子民.\n他們被擄悲傷　心碎.\n迫切仰望聖子降臨.\n\n' +
+'## Chorus\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.\n\n' +
 '## Verse 2\n請來　請來　耶西枝條.\n釋放撒但所捆生靈.\n拯救脫離地獄深淵.\n戰勝死亡獲新生命.\n\n' +
+'## Chorus +fold\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.\n\n' +
 '## Verse 3\n請來　請來　大衛之鑰.\n恩典大門為我打開.\n求祢引領天路旅程.\n永享安樂　苦難不再.\n\n' +
+'## Chorus +fold\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.\n\n' +
 '## Verse 4\n請來　請來　清晨黎明.\n待降快樂充滿心靈.\n遣散遮蓋烏雲煙霧.\n一切死亡權勢消除.\n\n' +
+'## Chorus +fold\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.\n\n' +
 '## Verse 5\n請來　請來　全能主宰.\n昔日祢曾出現西乃.\n為祢子民親訂律法.\n威嚴榮耀彰顯天下.\n\n' +
+'## Chorus +fold\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.\n\n' +
 '## Verse 6\n請來　請來　至高智慧.\n完整排列宇宙萬有.\n教導我們認知真理.\n引領行走生命道路.\n\n' +
+'## Chorus +fold\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.\n\n' +
 '## Verse 7\n請來　請來　萬國切望.\n連結萬民同心合一.\n嫉妒　怨恨　戰爭止息.\n普世享受屬天和平.\n\n' +
 '## Chorus\n歡欣.　歡欣.　以馬內利\n以色列啊　主將來臨.'},
     /* 啟應文：本子上第一行由主領啟、縮排那行由會眾應，（齊）一起念；頁面不寫「領讀／會眾」字樣 */
@@ -410,13 +422,19 @@
     return blocks.map(function(block){
       var m = block.match(/^##\s*(.+?)\s*\n([\s\S]*)$/);
       var label = m ? m[1] : '';
+      /* 標籤後面加「+fold」：這段預設收起來，點標籤展開，用在重複的副歌 */
+      var fold = /\s*\+fold$/.test(label);
+      label = label.replace(/\s*\+fold$/, '');
       var text = (m ? m[2] : block).replace(/^\n+/, '');
       var isChorus = /chorus/i.test(label);
       var first = text.charAt(0);
       var rest = text.slice(1);
       var cls = isChorus ? 'lc-chorus' : 'lc-verse';
-      return '<div class="lyr-lab">' + escapeHtml(label) + '</div>\n' +
-        '<p>' + wrapPhrases('<span class="' + cls + '">' + escapeHtml(first) + '</span>' + markLyric(rest, cls)) + '</p>';
+      var p = '<p>' + wrapPhrases('<span class="' + cls + '">' + escapeHtml(first) + '</span>' + markLyric(rest, cls)) + '</p>';
+      if(fold){
+        return '<details class="lyr-fold"><summary class="lyr-lab">' + escapeHtml(label) + '</summary>\n' + p + '</details>';
+      }
+      return '<div class="lyr-lab">' + escapeHtml(label) + '</div>\n' + p;
     }).join('\n');
   }
 

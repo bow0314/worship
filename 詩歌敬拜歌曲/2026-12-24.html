@@ -138,8 +138,9 @@
   .handoff-note{font-size:11px;color:var(--ink-soft);margin-top:5px;line-height:1.6}
   /* 經文全文 */
   .scripture{margin-top:12px;padding-top:12px;border-top:1px dashed var(--hair)}
-  .scripture .vs p{font-family:var(--serif);font-size:18px;line-height:1.85;color:var(--ink);white-space:pre-line;margin:0 0 8px}
-  .scripture .vn{font-size:.6em;color:var(--gold);font-weight:700;margin-right:4px;vertical-align:super;line-height:0}
+  .scripture .vs p{font-family:var(--serif);font-size:18px;line-height:1.85;color:var(--ink);white-space:pre-line;margin:0 0 8px;display:flex;align-items:baseline}
+  .scripture .vt{flex:1;min-width:0}
+  .scripture .vn{flex:none;min-width:1.5em;font-size:.6em;color:var(--gold);font-weight:700;margin-right:4px;position:relative;top:-.55em;line-height:1}
   .scripture.resp .vs{display:grid;grid-template-columns:3.2em 1fr;gap:0 8px;align-items:baseline}
   .scripture .vs-role{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-soft);border:1px solid var(--hair);border-radius:20px;text-align:center;padding:0 4px;line-height:1.8}
   .scripture .vs-cong .vs-role{color:var(--paper);background:var(--gold);border-color:var(--gold)}
@@ -530,7 +531,7 @@
       var cls = 'vs' + (role ? (i % 2 === 0 ? ' vs-lead' : ' vs-cong') : '');
       return '<div class="' + cls + '">' +
         (role ? '<span class="vs-role">' + role + '</span>' : '') +
-        '<p><sup class="vn">' + v[0] + '</sup>' + markRead(v[1]) + '</p></div>';
+        '<p><sup class="vn">' + v[0] + '</sup><span class="vt">' + markRead(v[1]) + '</span></p></div>';
     }).join('');
     var legend = item.marks ? '<p class="hl-legend"><mark class="hl-me">主領讀</mark>' +
       (/⟦/.test(JSON.stringify(item.verses)) ? '<mark class="hl-both">主領＋司會小恩齊念</mark>' : '') + '</p>' : '';
